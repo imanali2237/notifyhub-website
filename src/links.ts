@@ -20,4 +20,6 @@ export const links = {
   reactSdk: `${repo}/blob/main/packages/react/README.md`,
   npmNode: 'https://www.npmjs.com/package/@notifyhubjs/node',
   npmReact: 'https://www.npmjs.com/package/@notifyhubjs/react',
+  dockerImage: 'https://hub.docker.com/r/iman04/notifyhub',
+  release: `${repo}/releases/tag/v0.1.1`,
 };
