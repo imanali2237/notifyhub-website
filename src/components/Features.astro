@@ -1,0 +1,172 @@
+---
+import { links } from '../links';
+
+const features = [
+  {
+    icon: '🏠',
+    title: 'Self-hosted',
+    text: 'Your server, your data, your email provider. Credentials stay in your .env. No account, no per-message bill.',
+  },
+  {
+    icon: '🔁',
+    title: 'Retries and a dead-letter queue',
+    text: 'Failed sends retry with exponential backoff (2 s, 4 s, 8 s, 16 s). What still fails is kept for you to inspect.',
+  },
+  {
+    icon: '🔀',
+    title: 'Provider failover',
+    text: 'Any SMTP server (Gmail included) and Brevo. List them in order and NotifyHub moves on when one fails.',
+  },
+  {
+    icon: '🔔',
+    title: 'Live in-app inbox',
+    text: 'Messages reach the browser instantly over a WebSocket. Unread counts sync across tabs. Old messages expire automatically.',
+  },
+  {
+    icon: '📜',
+    title: 'Full delivery history',
+    text: 'Every notification records its status, the provider used and each attempt. Ask the API what happened to any message.',
+  },
+  {
+    icon: '🧩',
+    title: 'Safe templates',
+    text: 'Handlebars with automatic HTML escaping, and limits so a bad payload can’t stall a worker or turn a link into javascript:.',
+  },
+  {
+    icon: '🔐',
+    title: 'Secure by default',
+    text: 'Hashed API keys (test and live), argon2 passwords, rate limits, security headers, and short-lived tokens for browsers.',
+  },
+  {
+    icon: '📈',
+    title: 'Scales out',
+    text: 'About 20,000 notifications a minute on one laptop with two workers. Add workers or API instances when you need more.',
+  },
+  {
+    icon: '🧰',
+    title: 'Batteries included',
+    text: 'Swagger API docs at /docs, a queue dashboard at /queues, and Mailpit to catch every email while you develop.',
+  },
+];
+
+const notYet = [
+  'Email and in-app only, on purpose: no SMS, push or chat apps',
+  'No dashboard UI yet: use the API or Swagger',
+  'No delivery webhooks, unsubscribe links or bounce handling yet',
+];
+---
+
+<section class="section" id="features">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Features</span>
+      <h2>Everything around sending, already built</h2>
+      <p>The parts you'd otherwise write yourself, tested end to end and documented.</p>
+    </div>
+
+    <div class="grid">
+      {
+        features.map((f) => (
+          <div class="feature card">
+            <span class="icon" aria-hidden="true">
+              {f.icon}
+            </span>
+            <h3>{f.title}</h3>
+            <p>{f.text}</p>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="scope card">
+      <div>
+        <h3>Small on purpose</h3>
+        <p>
+          v0.1.0 does two channels well rather than many shallowly. Good to know before you start:
+        </p>
+      </div>
+      <ul>
+        {notYet.map((n) => <li>{n}</li>)}
+      </ul>
+      <a href={links.changelog}>Read the changelog →</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .feature {
+    padding: 24px;
+    transition:
+      border-color 0.2s ease,
+      transform 0.2s ease;
+  }
+  .feature:hover {
+    border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
+    transform: translateY(-2px);
+  }
+  .icon {
+    display: inline-grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    background: var(--accent-soft);
+    font-size: 21px;
+    margin-bottom: 14px;
+  }
+  .feature h3 {
+    font-size: 18px;
+    margin-bottom: 8px;
+  }
+  .feature p {
+    font-size: 15px;
+    color: var(--muted);
+  }
+  .scope {
+    display: grid;
+    grid-template-columns: 1.1fr 1.4fr auto;
+    gap: 28px;
+    align-items: center;
+    margin-top: 28px;
+    padding: 24px 28px;
+    border-style: dashed;
+  }
+  .scope h3 {
+    font-size: 18px;
+    margin-bottom: 6px;
+  }
+  .scope p,
+  .scope li {
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .scope ul {
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 4px;
+  }
+  .scope a {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  @media (max-width: 960px) {
+    .grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .scope {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+  }
+  @media (max-width: 600px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

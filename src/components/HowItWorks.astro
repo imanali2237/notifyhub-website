@@ -1,0 +1,278 @@
+---
+const steps = [
+  {
+    n: '1',
+    title: 'Your backend',
+    text: 'Calls nh.trigger() once per event, with the content for each channel.',
+    tag: 'POST /v1/events/trigger',
+  },
+  {
+    n: '2',
+    title: 'API',
+    text: 'Validates, checks the idempotency key, saves one notification per channel, queues them and answers 202 right away.',
+    tag: '202 Accepted',
+  },
+  {
+    n: '3',
+    title: 'Queues',
+    text: 'One Redis queue per channel (BullMQ), so a slow email provider never holds up in-app messages.',
+    tag: 'notifications.email · notifications.in_app',
+  },
+  {
+    n: '4',
+    title: 'Workers',
+    text: 'Render the templates, send, record every attempt, retry with backoff, fail over between providers.',
+    tag: 'queued → processing → sent',
+  },
+];
+
+const ideas = [
+  {
+    title: 'Accept fast, send later',
+    text: 'The API never waits for an email server. It saves and queues, then replies. Workers do the slow part, and you can run as many as you need.',
+  },
+  {
+    title: 'Never sent twice',
+    text: 'An idempotency key is claimed in Redis (SET NX) and backed by a unique index in MongoDB. Retrying the same request returns "duplicate" instead of a second email.',
+  },
+  {
+    title: 'Failover that knows why',
+    text: 'Timeouts and 429s try the next provider and retry later. Bad credentials skip to the next provider. An unknown recipient stops, because every provider would refuse it.',
+  },
+];
+---
+
+<section class="section how" id="how">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">How it works</span>
+      <h2>From one call to two channels</h2>
+      <p>
+        NotifyHub sits next to your app. Your code says <em>what</em> to send; NotifyHub handles
+        delivery, retries and the live inbox.
+      </p>
+    </div>
+
+    <ol class="flow">
+      {
+        steps.map((s) => (
+          <li class="node card">
+            <span class="num">{s.n}</span>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+            <code class="tag">{s.tag}</code>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="fork" aria-hidden="true">
+      <span class="line left"></span>
+      <span class="line right"></span>
+    </div>
+
+    <div class="outs">
+      <div class="out card email">
+        <div class="out-head"><span class="icon">✉️</span> Email</div>
+        <p>
+          Sent through your own provider: any SMTP server (Gmail works), or Brevo. List several,
+          e.g. <code>EMAIL_PROVIDERS=brevo,smtp</code>, and NotifyHub fails over in order.
+        </p>
+      </div>
+      <div class="out card inapp">
+        <div class="out-head"><span class="icon">🔔</span> In-app</div>
+        <p>
+          Saved to the user's inbox and pushed live over a WebSocket (Socket.IO with the Redis
+          adapter, so it works across API instances). <code>&lt;Bell /&gt;</code> updates instantly.
+        </p>
+      </div>
+    </div>
+
+    <div class="ideas">
+      {
+        ideas.map((i) => (
+          <div class="idea">
+            <h3>{i.title}</h3>
+            <p>{i.text}</p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .how {
+    background: var(--bg-soft);
+  }
+  .flow {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 34px;
+    position: relative;
+  }
+  .node {
+    position: relative;
+    padding: 22px 20px 20px;
+  }
+  .node:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 38px;
+    right: -34px;
+    width: 34px;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, var(--accent) 0 6px, transparent 6px 12px);
+    background-size: 24px 2px;
+    animation: dash 0.9s linear infinite;
+  }
+  @keyframes dash {
+    to {
+      background-position: 24px 0;
+    }
+  }
+  .num {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 800;
+    margin-bottom: 12px;
+  }
+  .node h3 {
+    font-size: 19px;
+    margin-bottom: 8px;
+  }
+  .node p {
+    font-size: 15px;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .fork {
+    position: relative;
+    height: 46px;
+    margin: 0 12.5%;
+  }
+  .line {
+    position: absolute;
+    top: 0;
+    width: 50%;
+    height: 100%;
+    border: 2px dashed color-mix(in srgb, var(--accent) 70%, transparent);
+    border-bottom: 0;
+  }
+  .line.left {
+    left: 0;
+    border-right: 0;
+    border-radius: 14px 0 0 0;
+  }
+  .line.right {
+    right: 0;
+    border-left: 0;
+    border-radius: 0 14px 0 0;
+  }
+
+  .outs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .out {
+    padding: 22px;
+  }
+  .out-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 18px;
+    margin-bottom: 8px;
+  }
+  .out p {
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .email {
+    border-top: 3px solid #4fa8ff;
+  }
+  .inapp {
+    border-top: 3px solid #c084fc;
+  }
+
+  .ideas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+    margin-top: 64px;
+  }
+  .idea h3 {
+    font-size: 18px;
+    margin-bottom: 8px;
+  }
+  .idea h3::before {
+    content: '';
+    display: block;
+    width: 28px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--accent);
+    margin-bottom: 14px;
+  }
+  .idea p {
+    color: var(--muted);
+    font-size: 15.5px;
+  }
+
+  @media (max-width: 960px) {
+    .flow {
+      grid-template-columns: 1fr 1fr;
+    }
+    .node:nth-child(2)::after {
+      display: none;
+    }
+  }
+  @media (max-width: 640px) {
+    .flow,
+    .outs,
+    .ideas {
+      grid-template-columns: 1fr;
+    }
+    .node:not(:last-child)::after {
+      top: auto;
+      bottom: -34px;
+      right: auto;
+      left: 36px;
+      width: 2px;
+      height: 34px;
+      background: repeating-linear-gradient(180deg, var(--accent) 0 6px, transparent 6px 12px);
+      background-size: 2px 24px;
+      animation: dash-v 0.9s linear infinite;
+    }
+    .node:nth-child(2)::after {
+      display: block;
+    }
+    .fork {
+      display: none;
+    }
+    .outs {
+      margin-top: 20px;
+    }
+  }
+  @keyframes dash-v {
+    to {
+      background-position: 0 24px;
+    }
+  }
+</style>

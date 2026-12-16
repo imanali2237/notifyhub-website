@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import LiveDemo from '../components/LiveDemo';
+import HowItWorks from '../components/HowItWorks.astro';
+import CodeShowcase from '../components/CodeShowcase.astro';
+import Features from '../components/Features.astro';
+import GetStarted from '../components/GetStarted.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Base
+  title="NotifyHub: self-hosted email and in-app notifications"
+  description="One API call sends an email and a live in-app notification. Queues, retries, provider failover and a React <Bell /> inbox. Open source, runs with one Docker command."
+>
+  <Nav />
+  <main id="main">
+    <Hero />
+
+    <section class="section" id="demo">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Live demo</span>
+          <h2>Click “Buy” and watch what happens</h2>
+          <p>
+            A small shop, simulated in your browser. One order sends an email <em>and</em> rings the
+            bell. The “Behind the scenes” panel shows each step NotifyHub takes.
+          </p>
+        </div>
+        <LiveDemo client:visible />
+        <p class="demo-note">
+          Simulated in your browser, nothing is sent. The routes, statuses and order of steps are
+          the real ones; try the <a href="https://github.com/imanali2237/notifyhub/tree/main/examples/demo-shop"
+            >real demo shop</a
+          > with your own NotifyHub.
+        </p>
+      </div>
+    </section>
+
+    <HowItWorks />
+    <CodeShowcase />
+    <Features />
+    <GetStarted />
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .demo-note {
+    margin-top: 18px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+  }
+</style>

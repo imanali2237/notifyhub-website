@@ -1,0 +1,116 @@
+---
+import { links } from '../links';
+
+const columns = [
+  {
+    title: 'Project',
+    items: [
+      { label: 'GitHub', href: links.github },
+      { label: 'Releases', href: links.releases },
+      { label: 'Changelog', href: links.changelog },
+      { label: 'Issues', href: links.issues },
+    ],
+  },
+  {
+    title: 'Docs',
+    items: [
+      { label: 'Getting started', href: links.gettingStarted },
+      { label: 'Self-hosting', href: links.selfHosting },
+      { label: 'Email providers', href: links.providers },
+      { label: 'In-app inbox', href: links.inbox },
+      { label: 'Scaling', href: links.scaling },
+    ],
+  },
+  {
+    title: 'Packages',
+    items: [
+      { label: '@notifyhubjs/node', href: links.npmNode },
+      { label: '@notifyhubjs/react', href: links.npmReact },
+      { label: 'Demo shop', href: links.demoShop },
+    ],
+  },
+];
+---
+
+<footer>
+  <div class="container inner">
+    <div class="about">
+      <div class="brand">
+        <img src="/favicon.svg" alt="" width="26" height="26" />
+        <strong>NotifyHub</strong>
+      </div>
+      <p>Self-hosted email and in-app notifications for your app.</p>
+      <p class="small">
+        Open source under the <a href={links.license}>MIT license</a>. Free to use, change and ship.
+      </p>
+    </div>
+    {
+      columns.map((c) => (
+        <nav aria-label={c.title}>
+          <h3>{c.title}</h3>
+          <ul>
+            {c.items.map((i) => (
+              <li>
+                <a href={i.href}>{i.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))
+    }
+  </div>
+</footer>
+
+<style>
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 56px 0 64px;
+  }
+  .inner {
+    display: grid;
+    grid-template-columns: 1.6fr repeat(3, 1fr);
+    gap: 32px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+    margin-bottom: 12px;
+  }
+  .about p {
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 320px;
+  }
+  .small {
+    margin-top: 10px;
+    font-size: 13.5px !important;
+  }
+  h3 {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+  ul a {
+    color: var(--text);
+    font-size: 15px;
+  }
+  @media (max-width: 800px) {
+    .inner {
+      grid-template-columns: 1fr 1fr;
+    }
+    .about {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

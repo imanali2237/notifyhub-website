@@ -1,0 +1,159 @@
+---
+import { Code } from 'astro:components';
+import { links } from '../links';
+
+const serverCmd = `git clone https://github.com/imanali2237/notifyhub.git
+cd notifyhub
+cp .env.production.example .env.production  # set passwords and secrets
+docker compose -f docker/docker-compose.prod.yml \\
+  --env-file .env.production up -d --build`;
+
+const keyCmd = `# Open https://your-server/docs (Swagger), then:
+POST /v1/auth/signup     # the first account is the admin
+POST /v1/auth/login      # → accessToken
+POST /v1/api-keys        # → nh_live_… (shown once)`;
+
+const sendCmd = `npm install @notifyhubjs/node
+
+await nh.trigger({ event: 'welcome', to, channels });`;
+
+const steps = [
+  {
+    title: 'Run the server',
+    text: 'One Docker command starts PostgreSQL, MongoDB, Redis, the API and a worker. About 2 GB of RAM is comfortable. Optional automatic HTTPS with Caddy.',
+    code: serverCmd,
+    lang: 'bash' as const,
+    link: { href: links.selfHosting, label: 'Self-hosting guide' },
+  },
+  {
+    title: 'Create your account and API key',
+    text: 'Sign up, log in, and create an API key, all from the built-in Swagger page. After the first account, signup closes.',
+    code: keyCmd,
+    lang: 'bash' as const,
+    link: { href: links.gettingStarted, label: 'Getting started' },
+  },
+  {
+    title: 'Send your first notification',
+    text: 'Install the SDK in your app, then call <code>trigger()</code>. Add <code>&lt;Bell /&gt;</code> to your React app to show the live inbox.',
+    code: sendCmd,
+    lang: 'ts' as const,
+    link: { href: links.sending, label: 'Sending notifications' },
+  },
+];
+---
+
+<section class="section start" id="start">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Get started</span>
+      <h2>Live on your server in three steps</h2>
+      <p>
+        Just want to look around first? Run it locally with <code>npm run dev</code>: every email
+        lands in a local test inbox. See <a href={links.gettingStarted}>getting started</a>.
+      </p>
+    </div>
+
+    <ol class="steps">
+      {
+        steps.map((s, i) => (
+          <li class="step">
+            <div class="step-text">
+              <span class="n">{i + 1}</span>
+              <h3>{s.title}</h3>
+              <p set:html={s.text} />
+              <a href={s.link.href}>{s.link.label} →</a>
+            </div>
+            <Code code={s.code} lang={s.lang} theme="github-dark" />
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="cta card">
+      <div>
+        <h3>Ready to try it?</h3>
+        <p>Star the repo, run the demo shop, or open an issue with what you need.</p>
+      </div>
+      <div class="cta-btns">
+        <a class="btn btn-primary" href={links.github}>View on GitHub</a>
+        <a class="btn btn-ghost" href={links.demoShop}>Run the demo shop</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .start {
+    background: var(--bg-soft);
+  }
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 22px;
+  }
+  .step {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+    gap: 28px;
+    align-items: center;
+    padding: 24px;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .n {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--accent-strong);
+    color: #fff;
+    font-weight: 800;
+    margin-bottom: 12px;
+  }
+  .step h3 {
+    font-size: 20px;
+    margin-bottom: 8px;
+  }
+  .step p {
+    color: var(--muted);
+    font-size: 15.5px;
+    margin-bottom: 12px;
+  }
+  .step a {
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .cta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-top: 40px;
+    padding: 30px 32px;
+    background:
+      radial-gradient(60% 120% at 100% 0%, var(--accent-soft), transparent 70%), var(--surface);
+  }
+  .cta h3 {
+    font-size: 24px;
+    margin-bottom: 6px;
+  }
+  .cta p {
+    color: var(--muted);
+  }
+  .cta-btns {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  @media (max-width: 860px) {
+    .step {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+  }
+</style>

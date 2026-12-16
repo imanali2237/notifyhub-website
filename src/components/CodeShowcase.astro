@@ -1,0 +1,123 @@
+---
+import { Code } from 'astro:components';
+import { links } from '../links';
+
+const backend = `import { NotifyHub } from '@notifyhubjs/node';
+
+const nh = new NotifyHub({
+  apiKey: process.env.NOTIFYHUB_API_KEY,
+  baseUrl: 'https://notify.example.com',
+});
+
+await nh.trigger({
+  event: 'order-shipped',
+  to: { subscriberId: 'user_123', email: 'sara@example.com' },
+  payload: { orderId: 'A42' },
+  channels: {
+    email: {
+      subject: 'Order {{orderId}} shipped',
+      text: 'It is on its way.',
+    },
+    in_app: {
+      title: 'Order {{orderId}} shipped',
+      body: 'It is on its way.',
+      actionUrl: '/orders/{{orderId}}',
+    },
+  },
+});`;
+
+const frontend = `import { Bell, NotifyHubProvider } from '@notifyhubjs/react';
+
+// Your backend turns its API key into a short-lived
+// token that opens only this user's inbox.
+const getToken = () =>
+  fetch('/api/inbox-token').then((r) => r.json());
+
+export function Header() {
+  return (
+    <NotifyHubProvider
+      baseUrl="https://notify.example.com"
+      getToken={getToken}
+    >
+      <nav>
+        <Logo />
+        <Bell />
+      </nav>
+    </NotifyHubProvider>
+  );
+}`;
+---
+
+<section class="section" id="code">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Developer experience</span>
+      <h2>One call on the server. One component in the browser.</h2>
+      <p>Typed SDKs for Node.js and React. Or plain HTTP from any language.</p>
+    </div>
+
+    <div class="grid">
+      <div class="col">
+        <div class="label">
+          <span>Your backend</span>
+          <a href={links.npmNode}>@notifyhubjs/node</a>
+        </div>
+        <Code code={backend} lang="ts" theme="github-dark" />
+        <ul class="notes">
+          <li>Zero dependencies, ESM + CommonJS, Node.js 20+</li>
+          <li>Safe automatic retries: every send carries an idempotency key</li>
+          <li>Typed errors: <code>ValidationError</code>, <code>RateLimitError</code>…</li>
+        </ul>
+      </div>
+      <div class="col">
+        <div class="label">
+          <span>Your React app</span>
+          <a href={links.npmReact}>@notifyhubjs/react</a>
+        </div>
+        <Code code={frontend} lang="tsx" theme="github-dark" />
+        <ul class="notes">
+          <li>Live unread badge and inbox, light and dark themes</li>
+          <li>Token refresh and reconnects built in; never needs the API key</li>
+          <li>Hooks and a framework-agnostic client for your own UI</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    align-items: start;
+  }
+  .label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+  .label a {
+    font-family: var(--mono);
+    font-size: 13.5px;
+    font-weight: 500;
+  }
+  .notes {
+    margin: 16px 0 0;
+    padding-left: 20px;
+    color: var(--muted);
+    font-size: 15px;
+    display: grid;
+    gap: 4px;
+  }
+  .col {
+    min-width: 0;
+  }
+  @media (max-width: 900px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
