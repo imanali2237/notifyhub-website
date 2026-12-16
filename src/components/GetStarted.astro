@@ -6,7 +6,7 @@ const serverCmd = `git clone https://github.com/imanali2237/notifyhub.git
 cd notifyhub
 cp .env.production.example .env.production  # set passwords and secrets
 docker compose -f docker/docker-compose.prod.yml \\
-  --env-file .env.production up -d --build`;
+  --env-file .env.production up -d`;
 
 const keyCmd = `# Open https://your-server/docs (Swagger), then:
 POST /v1/auth/signup     # the first account is the admin
@@ -20,7 +20,7 @@ await nh.trigger({ event: 'welcome', to, channels });`;
 const steps = [
   {
     title: 'Run the server',
-    text: 'One Docker command starts PostgreSQL, MongoDB, Redis, the API and a worker. About 2 GB of RAM is comfortable. Optional automatic HTTPS with Caddy.',
+    text: 'One Docker command downloads the ready-made images (about 70 MB, for x86 and ARM servers) and starts PostgreSQL, MongoDB, Redis, the API and a worker in about a minute. Nothing to build. About 2 GB of RAM is comfortable. Optional automatic HTTPS with Caddy.',
     code: serverCmd,
     lang: 'bash' as const,
     link: { href: links.selfHosting, label: 'Self-hosting guide' },
